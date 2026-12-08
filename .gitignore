@@ -25,15 +25,12 @@ yarn.lock
 [switcore]/postgres/.env
 [switcore]/postgres/.env.local
 [switcore]/postgres/.env.*.local
-[switcore]/postgres/config.local.js
 
 # Settings panel - JWT secret generat random, override-uri locale
 [switcore]/settings-panel/.jwt-secret
 [switcore]/settings-panel/.admin-password
-[switcore]/settings-panel/config.local.js
 
 # Generic
-config.local.js
 .env
 .env.local
 .env.*.local

@@ -14,7 +14,7 @@ Format [Keep a Changelog](https://keepachangelog.com/ro/1.1.0/), versionare [Sem
 
 ### Schimbat
 
-- `postgres` citește conexiunea din convars `switcore_postgres_*` și are valori implicite potrivite cu `docker-compose.yml`, deci merge fără `config.local.js`.
+- Conexiunea la bază se setează doar din convars `switcore_postgres_*`, cu valori implicite potrivite cu `docker-compose.yml`. Scoase `config.local.js`, variabilele de mediu și `setup.bat`.
 - Panoul de setări folosește aceleași convars `switcore_postgres_*` dacă nu are `switcore_panel_db_*`.
 - `server.cfg.example`: endpoint-uri active și secțiune de bază de date cu valori implicite.
 - README: instalare în trei pași.

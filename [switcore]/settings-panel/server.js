@@ -7,15 +7,7 @@
     const path = require('path');
     const __dirname = GetResourcePath(GetCurrentResourceName());
 
-    // config.local.js overrides config.js when present
-    let config;
-    try {
-        config = require('./config.local');
-        console.log('[PANEL] Folosind config.local.js');
-    } catch {
-        config = require('./config');
-        console.log('[PANEL] Folosind config.js (implicit)');
-    }
+    const config = require('./config');
 
     const ROLE_LEVELS = { staff: 1, moderator: 2, admin: 3, superadmin: 4 };
 

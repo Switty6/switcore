@@ -51,7 +51,7 @@ Panoul de setări pornește pe `http://localhost:8080`. La prima pornire generea
 git clone https://github.com/Switty6/switcore.git
 ```
 
-Rulezi `setup.bat` (Windows) sau `npm install` în `[switcore]/postgres` și `[switcore]/settings-panel`. `scripts/package.sh` construiește același ZIP ca release-ul.
+Rulezi `npm install` în `[switcore]/postgres` și `[switcore]/settings-panel`. `scripts/package.sh` construiește același ZIP ca release-ul.
 
 ## Configurare runtime
 

@@ -14,7 +14,7 @@ Este modulul de baza al framework-ului. Initializeaza pool-ul de conexiuni Postg
 |--------|-----|
 | `server.js` | Pool initialization, API public, schema autoloader |
 | `init.js` | Bootstrap pool si config |
-| `config.js` | Date conectare DB: variabile de mediu > `config.local.js` > convars `switcore_postgres_*` > implicit (docker-compose) |
+| `config.js` | Date conectare DB: convars `switcore_postgres_*`, altfel valorile din `docker-compose.yml` |
 | `check_dependencies.js` | Verifica pachetele npm |
 
 ## Exports cheie

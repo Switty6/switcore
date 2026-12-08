@@ -2,13 +2,9 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const read = (convarName, envName) => {
-    const v = typeof GetConvar === 'function' ? GetConvar(convarName, '') : '';
-    if (v && v !== 'default') return v;
-    return process.env[envName] || null;
-};
-const panel = (name) => read(`switcore_panel_${name}`, `SWITCORE_PANEL_${name.toUpperCase()}`);
-const pg = (name) => read(`switcore_postgres_${name}`, `POSTGRES_${name.toUpperCase()}`);
+const read = (name) => (typeof GetConvar === 'function' && GetConvar(name, '')) || null;
+const panel = (name) => read(`switcore_panel_${name}`);
+const pg = (name) => read(`switcore_postgres_${name}`);
 
 function persisted(file, minLength, generate, onCreate) {
     const p = path.join(__dirname, file);
