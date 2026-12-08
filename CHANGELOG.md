@@ -6,6 +6,10 @@ Format [Keep a Changelog](https://keepachangelog.com/ro/1.1.0/), versionare [Sem
 
 ## [Nelansat]
 
+---
+
+## [1.3.0] - 2026-12-08
+
 ### Adăugat
 
 - Release `switcore.zip` construit automat la fiecare tag (`scripts/package.sh` + workflow `Release`), cu dependențele Node incluse: nu mai e nevoie de Node.js sau `npm install`.
