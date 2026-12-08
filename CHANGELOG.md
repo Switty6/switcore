@@ -6,6 +6,23 @@ Format [Keep a Changelog](https://keepachangelog.com/ro/1.1.0/), versionare [Sem
 
 ## [Nelansat]
 
+### Adăugat
+
+- Release `switcore.zip` construit automat la fiecare tag (`scripts/package.sh` + workflow `Release`), cu dependențele Node incluse: nu mai e nevoie de Node.js sau `npm install`.
+- `recipe.yaml` pentru txAdmin: instalare din Remote URL Template.
+- Parola de admin a panoului se generează la prima pornire, se afișează în consolă și se salvează în `.admin-password`.
+
+### Schimbat
+
+- `postgres` citește conexiunea din convars `switcore_postgres_*` și are valori implicite potrivite cu `docker-compose.yml`, deci merge fără `config.local.js`.
+- Panoul de setări folosește aceleași convars `switcore_postgres_*` dacă nu are `switcore_panel_db_*`.
+- `server.cfg.example`: endpoint-uri active și secțiune de bază de date cu valori implicite.
+- README: instalare în trei pași.
+
+### Reparat
+
+- `postgres` emitea `postgres:ready` și când conexiunea eșua. Acum reîncearcă la 10 secunde până se conectează.
+
 ---
 
 ## [1.2.0] - 2026-06-19

@@ -23,9 +23,6 @@
 
     function initDefaultUser() {
         if (adminUsers.length === 0) {
-            if (config.admin.password === 'CHANGE_ME_via_convar' || !config.admin.password) {
-                console.warn('[PANEL] AVERTISMENT: parola admin nu este setata. Seteaza switcore_panel_admin_password in server.cfg.');
-            }
             adminUsers.push({
                 username: config.admin.username,
                 passwordHash: bcrypt.hashSync(config.admin.password, 12),
@@ -877,7 +874,7 @@
         console.log('  ╔══════════════════════════════════════╗');
         console.log('  ║    SwitCore Admin Panel              ║');
         console.log(`  ║    http://localhost:${PORT}             ║`);
-        console.log('  ║    Schimbă parola din config.js      ║');
+        console.log('  ║    Parola: .admin-password / convar ║');
         console.log('  ╚══════════════════════════════════════╝');
         console.log('');
     });

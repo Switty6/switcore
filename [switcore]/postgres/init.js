@@ -199,7 +199,7 @@ async function initialize(pool) {
 
     const connected = await checkConnection(pool);
     if (!connected) {
-        console.error('[POSTGRES] Nu s-a putut conecta la baza de date. Verifică config.js');
+        console.error('[POSTGRES] Nu s-a putut conecta la baza de date.');
         return false;
     }
 

@@ -29,6 +29,7 @@ yarn.lock
 
 # Settings panel - JWT secret generat random, override-uri locale
 [switcore]/settings-panel/.jwt-secret
+[switcore]/settings-panel/.admin-password
 [switcore]/settings-panel/config.local.js
 
 # Generic

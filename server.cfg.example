@@ -12,9 +12,8 @@ sv_maxclients 32                        # Nr. maxim de jucatori
 # TODO: cheia ta de licenta FiveM (https://portal.cfx.re/)
 sv_licenseKey "YOUR_LICENSE_KEY_HERE"
 
-# TODO: endpoint public daca serverul este online
-# endpoint_add_tcp "0.0.0.0:30120"
-# endpoint_add_udp "0.0.0.0:30120"
+endpoint_add_tcp "0.0.0.0:30120"
+endpoint_add_udp "0.0.0.0:30120"
 
 # OneSync - necesar pentru servere cu mai multi jucatori si sync avansat
 set onesync on
@@ -27,12 +26,16 @@ setr sw_locale "ro"
 set sv_scriptHookAllowed 0
 
 # =============================================================================
-# BAZA DE DATE SI PANOU SWITCORE
-# Ruleaza setup.bat din resources/ inainte de prima pornire. El face npm install
-# si creeaza config.local.js pentru:
-#   resources/[switcore]/postgres/config.local.js         (conexiune baza de date)
-#   resources/[switcore]/settings-panel/config.local.js   (panou web de setari)
+# BAZA DE DATE
+# Valorile implicite merg direct cu `docker compose up -d`. Schimba-le doar daca
+# folosesti alt PostgreSQL. Panoul de setari (http://localhost:8080) le
+# foloseste pe aceleasi; parola de admin se genereaza la prima pornire.
 # =============================================================================
+set switcore_postgres_host     "localhost"
+set switcore_postgres_port     "5432"
+set switcore_postgres_database "switcore"
+set switcore_postgres_user     "switcore_user"
+set switcore_postgres_password "switcore"
 
 # =============================================================================
 # SISTEM - resurse Cfx.re implicite (pornesc primele)
@@ -54,12 +57,6 @@ ensure spawnmanager
 # =============================================================================
 # SWITCORE - toate modulele framework-ului pornite intr-un singur ensure
 # -----------------------------------------------------------------------------
-# IMPORTANT inainte de primul start:
-#   1. cd resources/[switcore]/postgres && npm install
-#   2. cd resources/[switcore]/settings-panel && npm install
-#   3. Asigura-te ca PostgreSQL ruleaza si baza de date e creata
-#      (vezi README.md - sectiunea "Instalare PostgreSQL")
-#
 # FXServer rezolva automat ordinea de pornire pe baza dependentelor declarate
 # in fxmanifest-ul fiecarui modul. Modulele cu dependinte (banking, vehicles,
 # police, etc.) vor astepta pornirea modulelor de fundatie (postgres, core).
