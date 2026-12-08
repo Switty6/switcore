@@ -7,15 +7,7 @@
     const path = require('path');
     const __dirname = GetResourcePath(GetCurrentResourceName());
 
-    // config.local.js overrides config.js when present
-    let config;
-    try {
-        config = require('./config.local');
-        console.log('[PANEL] Folosind config.local.js');
-    } catch {
-        config = require('./config');
-        console.log('[PANEL] Folosind config.js (implicit)');
-    }
+    const config = require('./config');
 
     const ROLE_LEVELS = { staff: 1, moderator: 2, admin: 3, superadmin: 4 };
 
@@ -23,9 +15,6 @@
 
     function initDefaultUser() {
         if (adminUsers.length === 0) {
-            if (config.admin.password === 'CHANGE_ME_via_convar' || !config.admin.password) {
-                console.warn('[PANEL] AVERTISMENT: parola admin nu este setata. Seteaza switcore_panel_admin_password in server.cfg.');
-            }
             adminUsers.push({
                 username: config.admin.username,
                 passwordHash: bcrypt.hashSync(config.admin.password, 12),
@@ -877,7 +866,7 @@
         console.log('  ╔══════════════════════════════════════╗');
         console.log('  ║    SwitCore Admin Panel              ║');
         console.log(`  ║    http://localhost:${PORT}             ║`);
-        console.log('  ║    Schimbă parola din config.js      ║');
+        console.log('  ║    Parola: .admin-password / convar ║');
         console.log('  ╚══════════════════════════════════════╝');
         console.log('');
     });

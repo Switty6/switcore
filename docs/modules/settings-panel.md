@@ -14,7 +14,7 @@ Resursa Node.js complet separata de gameplay-ul Lua. Porneste un server Express 
 |--------|-----|
 | `server.js` | Server Express, API REST, autentificare |
 | `preload.js` | Init pool DB, verificari, bootstrap users |
-| `config.js` / `config.local.js` | Config DB + JWT secret |
+| `config.js` | Config DB (convars `switcore_panel_db_*`, altfel `switcore_postgres_*`), JWT secret și parola admin generate în `.jwt-secret` / `.admin-password` |
 | `public/` | Frontend static (HTML/CSS/JS) |
 | `package.json` | Dependinte (`express`, `pg`, `jsonwebtoken`, `bcryptjs`, `cors`) |
 

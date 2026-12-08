@@ -1,0 +1,64 @@
+$engine: 3
+$minFxVersion: 6683
+$onesync: 'on'
+name: SwitCore
+version: latest
+author: Switty6
+description: Framework RP românesc pe PostgreSQL. Necesită PostgreSQL pornit (docker compose up -d din folderul serverului) înainte de start.
+
+variables:
+  pgHost: localhost
+  pgPort: '5432'
+  pgDatabase: switcore
+  pgUser: switcore_user
+  pgPassword: switcore
+  locale: ro
+
+tasks:
+  - action: download_file
+    url: https://github.com/Switty6/switcore/releases/latest/download/switcore.zip
+    path: ./tmp/switcore.zip
+  - action: unzip
+    src: ./tmp/switcore.zip
+    dest: ./tmp
+  - action: move_path
+    src: ./tmp/switcore/resources
+    dest: ./resources
+  - action: move_path
+    src: ./tmp/switcore/docker-compose.yml
+    dest: ./docker-compose.yml
+  - action: move_path
+    src: ./tmp/switcore/.env.example
+    dest: ./.env.example
+  - action: remove_path
+    path: ./tmp
+  - action: write_file
+    file: ./server.cfg
+    data: |
+      {{serverEndpoints}}
+      sv_maxclients {{maxClients}}
+      sv_hostname "{{serverName}} | SwitCore"
+      sets sv_projectName "{{serverName}}"
+      sets sv_projectDesc "{{recipeDescription}}"
+      sv_licenseKey "{{svLicense}}"
+      set sv_scriptHookAllowed 0
+      setr sw_locale "{{locale}}"
+
+      set switcore_postgres_host     "{{pgHost}}"
+      set switcore_postgres_port     "{{pgPort}}"
+      set switcore_postgres_database "{{pgDatabase}}"
+      set switcore_postgres_user     "{{pgUser}}"
+      set switcore_postgres_password "{{pgPassword}}"
+
+      ensure baseevents
+      ensure sessionmanager
+      ensure hardcap
+      ensure rconlog
+      ensure yarn
+      ensure webpack
+      ensure mapmanager
+      ensure spawnmanager
+      ensure [switcore]
+      ensure chat
+      ensure playernames
+      ensure basic-gamemode

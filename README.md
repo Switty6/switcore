@@ -12,83 +12,46 @@ Framework de roleplay pentru FiveM. PostgreSQL pentru date, Lua 5.4 pentru scrip
 - **Joburi:** `jobs` + `police`, `ems`, `mecanic`, `medical`, `taxi`, `garbage`
 - **Admin:** `admin`, `mdt`, `blips`, `government`, `settings-panel`
 
-## Cerințe
-
-- FXServer artifact 6683+
-- PostgreSQL 14+
-- Node.js 18+
-
 ## Instalare
 
-**1. PostgreSQL**
+Ai nevoie de:
+- **txAdmin / FXServer** (artifact 6683+), de pe [runtime.fivem.net](https://runtime.fivem.net/artifacts/fivem/)
+- **PostgreSQL 14+**: cel mai simplu cu Docker, sau [installer-ul oficial](https://www.postgresql.org/download/)
+- **Cheie de licență** gratuită de pe [portal.cfx.re](https://portal.cfx.re/)
 
-Pornește baza de date cu Docker:
+Nu ai nevoie de Node.js și nici de `npm install`: release-ul vine cu dependențele incluse.
+
+### 1. Baza de date
+
 ```bash
-cp .env.example .env   # schimbă parola
 docker compose up -d
 ```
 
-Containerul creează singur baza și user-ul și acceptă conexiuni cu parolă, așa că nu ai nimic de configurat manual.
+Folosește `docker-compose.yml` din release (sau din repo). Creează baza `switcore` cu userul `switcore_user` și parola `switcore`. Pentru alt server PostgreSQL, schimbi `switcore_postgres_*` din `server.cfg`.
 
-**2. Clonează în `resources/`**
+### 2. Serverul
+
+**Cu txAdmin (recomandat):** la setup alegi **Remote URL Template** și pui:
+```
+https://raw.githubusercontent.com/Switty6/switcore/main/recipe.yaml
+```
+Pe ecranul de review poți schimba datele bazei (`pgHost`, `pgPassword` etc.).
+
+**Manual:** descarci `switcore.zip` din [Releases](https://github.com/Switty6/switcore/releases/latest), copiezi `resources/` în folderul serverului și `server.cfg.example` ca `server.cfg`, apoi pui cheia de licență.
+
+### 3. Pornește
+
+Schemele bazei se aplică singure. Dacă baza nu răspunde, `postgres` reîncearcă la 10 secunde și îți spune ce să verifici.
+
+Panoul de setări pornește pe `http://localhost:8080`. La prima pornire generează parola de admin, o afișează în consolă și o salvează în `resources/[switcore]/settings-panel/.admin-password`. O poți fixa cu `set switcore_panel_admin_password "..."`.
+
+### Din sursă (dezvoltare)
 
 ```bash
 git clone https://github.com/Switty6/switcore.git
 ```
 
-Mută folderele `[switcore]`, `[gameplay]`, `[managers]`, `[system]`, `[gamemodes]` în `resources/`.
-
-**3. Credențiale DB**
-
-În `server.cfg`:
-```
-set switcore_postgres_host     "localhost"
-set switcore_postgres_port     "5432"
-set switcore_postgres_database "switcore"
-set switcore_postgres_user     "switcore_user"
-set switcore_postgres_password "parola"
-```
-
-Parola trebuie să fie aceeași pe care ai pus-o în `.env`. Dacă preferi, poți folosi în loc env vars (`POSTGRES_HOST`, etc.) sau `cp resources/[switcore]/postgres/config.local.js.example config.local.js`.
-
-**4. Pornește framework-ul**
-
-Schemele se aplică automat la pornire. În `server.cfg`:
-```
-ensure baseevents
-ensure sessionmanager
-ensure hardcap
-ensure mapmanager
-ensure spawnmanager
-ensure yarn
-ensure webpack
-ensure [switcore]
-ensure chat
-ensure playernames
-ensure basic-gamemode
-```
-
-Vezi `server.cfg.example` pentru fișierul complet.
-
-**5. Panou de setări** (opțional)
-
-```bash
-cd resources/[switcore]/settings-panel
-npm install
-```
-
-Convars:
-```
-set switcore_panel_jwt_secret      "<random 32+ caractere>"
-set switcore_panel_admin_username  "admin"
-set switcore_panel_admin_password  "<parolă>"
-set switcore_panel_db_host         "localhost"
-set switcore_panel_db_user         "switcore_user"
-set switcore_panel_db_password     "<parolă DB>"
-set switcore_panel_cors_origins    "http://localhost:8080"
-```
-
-Panou disponibil la `http://server:8080`.
+Rulezi `npm install` în `[switcore]/postgres` și `[switcore]/settings-panel`. `scripts/package.sh` construiește același ZIP ca release-ul.
 
 ## Configurare runtime
 

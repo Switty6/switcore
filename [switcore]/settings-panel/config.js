@@ -1,72 +1,45 @@
-// JWT, DB password, parola admin) NU sunt in acest fisier!!!
-// Se citesc din FiveM convars (setat in server.cfg) sau env
-//  Daca lipsesc, JWT secret se genereaza random si se persista in
-// .jwt-secret pentru sesiuni stabile intre restarturi.
-//
-// In server.cfg:
-//   set switcore_panel_jwt_secret "<random long string>" (trebuie sa fie random si lung minim 32 caractere!!!)
-//   set switcore_panel_db_password "<password>" (obligatoriu!!!)
-//   set switcore_panel_admin_password "<password>" (obligatoriu!!!)
-//   set switcore_panel_cors_origins "http://localhost:8080,https://domeniultau.com" (obligatoriu!!!)
-
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-function getSecretValue(convarName, envName) {
-    if (typeof GetConvar === 'function') {
-        const v = GetConvar(convarName, '');
-        if (v && v !== '' && v !== 'default') return v;
-    }
-    if (process.env[envName]) return process.env[envName];
-    return null;
-}
+const read = (name) => (typeof GetConvar === 'function' && GetConvar(name, '')) || null;
+const panel = (name) => read(`switcore_panel_${name}`);
+const pg = (name) => read(`switcore_postgres_${name}`);
 
-function getOrCreateJwtSecret() {
-    const fromConvar = getSecretValue('switcore_panel_jwt_secret', 'SWITCORE_PANEL_JWT_SECRET');
-    if (fromConvar) return fromConvar;
-
-    const secretPath = path.join(__dirname, '.jwt-secret');
+function persisted(file, minLength, generate, onCreate) {
+    const p = path.join(__dirname, file);
     try {
-        if (fs.existsSync(secretPath)) {
-            const v = fs.readFileSync(secretPath, 'utf8').trim();
-            if (v.length >= 32) return v;
-        }
+        const v = fs.readFileSync(p, 'utf8').trim();
+        if (v.length >= minLength) return v;
     } catch { }
-
-    const generated = crypto.randomBytes(48).toString('hex');
+    const v = generate();
     try {
-        fs.writeFileSync(secretPath, generated, { mode: 0o600 });
-        console.warn('[PANEL] JWT secret generat random in .jwt-secret. Seteaza switcore_panel_jwt_secret in server.cfg pentru persistenta cross-resource.');
+        fs.writeFileSync(p, v, { mode: 0o600 });
+        onCreate?.(v, p);
     } catch (err) {
-        console.warn('[PANEL] Nu pot scrie .jwt-secret:', err.message);
+        console.warn(`[PANEL] Nu pot scrie ${file}: ${err.message}`);
     }
-    return generated;
+    return v;
 }
 
-function parseCorsOrigins() {
-    const raw = getSecretValue('switcore_panel_cors_origins', 'SWITCORE_PANEL_CORS_ORIGINS');
-    if (!raw) return ['http://localhost:8080'];
-    return raw.split(',').map(s => s.trim()).filter(Boolean);
-}
+const adminPassword = panel('admin_password') || persisted('.admin-password', 12,
+    () => crypto.randomBytes(12).toString('base64url'),
+    (v, p) => console.log(`\n[PANEL] Parola de admin generată: ${v}\n[PANEL] Salvată în ${p}. Login: admin / parola de mai sus.\n`));
 
 module.exports = {
-    port: 8080,
-    jwtSecret: getOrCreateJwtSecret(),
+    port: parseInt(panel('port')) || 8080,
+    jwtSecret: panel('jwt_secret') || persisted('.jwt-secret', 32, () => crypto.randomBytes(48).toString('hex')),
     jwtExpiry: '24h',
-
     admin: {
-        username: getSecretValue('switcore_panel_admin_username', 'SWITCORE_PANEL_ADMIN_USERNAME') || 'admin',
-        password: getSecretValue('switcore_panel_admin_password', 'SWITCORE_PANEL_ADMIN_PASSWORD') || 'CHANGE_ME_via_convar'
+        username: panel('admin_username') || 'admin',
+        password: adminPassword,
     },
-
     database: {
-        host: getSecretValue('switcore_panel_db_host', 'SWITCORE_PANEL_DB_HOST') || 'localhost',
-        port: parseInt(getSecretValue('switcore_panel_db_port', 'SWITCORE_PANEL_DB_PORT') || '5432', 10),
-        database: getSecretValue('switcore_panel_db_name', 'SWITCORE_PANEL_DB_NAME') || 'switcore',
-        user: getSecretValue('switcore_panel_db_user', 'SWITCORE_PANEL_DB_USER') || 'switcore_user',
-        password: getSecretValue('switcore_panel_db_password', 'SWITCORE_PANEL_DB_PASSWORD') || ''
+        host: panel('db_host') || pg('host') || 'localhost',
+        port: parseInt(panel('db_port') || pg('port')) || 5432,
+        database: panel('db_name') || pg('database') || 'switcore',
+        user: panel('db_user') || pg('user') || 'switcore_user',
+        password: panel('db_password') || pg('password') || 'switcore',
     },
-
-    corsOrigins: parseCorsOrigins()
+    corsOrigins: (panel('cors_origins') || 'http://localhost:8080').split(',').map(s => s.trim()).filter(Boolean),
 };

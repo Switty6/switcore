@@ -28,12 +28,13 @@ let isInitializing = false;
 
 async function start() {
     if (isInitialized || isInitializing) return;
-
     isInitializing = true;
-    await initialize(pool);
+    while (!(await initialize(pool))) {
+        console.error('[POSTGRES] Pornește baza (docker compose up -d) sau setează switcore_postgres_* în server.cfg. Reîncerc în 10s...');
+        await new Promise(r => setTimeout(r, 10000));
+    }
     isInitialized = true;
     isInitializing = false;
-
     emit('postgres:ready');
     console.log('[POSTGRES] ✓ Eveniment postgres:ready emis');
 }

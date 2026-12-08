@@ -1,151 +1,22 @@
-# 🗄️ SwitCore PostgreSQL - Resursă Ready-to-Use
+# SwitCore PostgreSQL
 
-Resursă completă pentru conexiunea la baza de date PostgreSQL în FiveM. **Gata de folosit** - doar configurează și pornește!
+Conexiunea la PostgreSQL pentru toate modulele SwitCore. Aplică schemele automat la pornire.
 
----
+## Configurare
 
-## 🚀 Instalare Rapidă
+Din `server.cfg`. Valorile implicite sunt cele din `docker-compose.yml`:
 
-### 1. Copiază resursa
-```bash
-# Copiază folderul postgres în resources/[switcore]/postgres
+```
+set switcore_postgres_host     "localhost"
+set switcore_postgres_port     "5432"
+set switcore_postgres_database "switcore"
+set switcore_postgres_user     "switcore_user"
+set switcore_postgres_password "switcore"
 ```
 
-### 2. Instalează dependențele (DOAR O DATĂ!)
+Opționale: `switcore_postgres_ssl`, `switcore_postgres_query_debug`, `switcore_postgres_query_warn_ms`, `switcore_postgres_query_critical_ms`.
 
-**⚠️ IMPORTANT:** Rulează `npm install` doar prima dată, nu la fiecare pornire!
-
-**Windows:**
-```bash
-cd resources/[switcore]/postgres
-.\setup.bat
-```
-
-**Linux/Mac:**
-```bash
-cd resources/[switcore]/postgres
-chmod +x setup.sh
-./setup.sh
-```
-
-**Sau manual:**
-```bash
-npm install
-```
-
-**Așteaptă** până vezi `added X packages`. **Gata!** De acum înainte nu mai trebuie să rulezi npm install.
-
-### 3. Configurează baza de date
-
-**Trebuie să creezi fișierul cu datele tale de conexiune!**
-
-#### Opțiunea 1: Configurare simplă (Recomandat) ⭐
-
-**Pasul 1:** Creează fișierul `config.local.js` copiind din exemplu:
-
-**Windows (PowerShell):**
-```powershell
-Copy-Item config.local.js.example config.local.js
-```
-
-**Windows (CMD):**
-```cmd
-copy config.local.js.example config.local.js
-```
-
-**Linux/Mac:**
-```bash
-cp config.local.js.example config.local.js
-```
-
-**Pasul 2:** Deschide `config.local.js` și modifică cu datele tale:
-
-```javascript
-module.exports = {
-    host: 'localhost',              // IP-ul sau host-ul bazei tale
-    port: 5432,                     // Port-ul (de obicei 5432)
-    database: 'fivem',              // ⚠️ SCHIMBĂ cu numele bazei tale
-    user: 'postgres',               // ⚠️ SCHIMBĂ cu utilizatorul tău
-    password: 'parola_ta_aici',     // ⚠️ PUNE PAROLA TA AICI!
-    ssl: false,                     // true pentru servere remote, false pentru local
-    max: 20,
-    idleTimeoutMillis: 30000,
-    connectionTimeoutMillis: 2000
-};
-```
-
-**Gata!** Resursa va folosi automat aceste setări.
-
-**Exemplu de configurare pentru bază locală:**
-```javascript
-host: 'localhost',
-port: 5432,
-database: 'fivem',
-user: 'postgres',
-password: 'parola123',
-ssl: false
-```
-
-**Exemplu pentru bază remote:**
-```javascript
-host: '192.168.1.100',  // IP-ul serverului
-port: 5432,
-database: 'fivem',
-user: 'postgres',
-password: 'parola_secreta',
-ssl: true              // Activează SSL pentru conexiuni remote
-```
-
-#### Opțiunea 2: Variabile de mediu (Pentru avansați)
-
-Dacă preferi să folosești variabile de mediu (pentru production), setează-le și resursa le va folosi automat. **Dacă variabilele de mediu sunt setate, `config.local.js` va fi ignorat.**
-
-**Windows (PowerShell):**
-```powershell
-$env:POSTGRES_HOST="localhost"
-$env:POSTGRES_PORT="5432"
-$env:POSTGRES_DATABASE="fivem"
-$env:POSTGRES_USER="postgres"
-$env:POSTGRES_PASSWORD="parola_ta"
-```
-
-**Linux/Mac:**
-```bash
-export POSTGRES_HOST=localhost
-export POSTGRES_PORT=5432
-export POSTGRES_DATABASE=fivem
-export POSTGRES_USER=postgres
-export POSTGRES_PASSWORD=parola_ta
-```
-
-### 4. Adaugă în server.cfg
-
-```cfg
-ensure postgres
-```
-
-### 5. Pornește serverul!
-
-La pornire ar trebui să vezi:
-```
-[POSTGRES] Configurație încărcată din config.local.js
-[POSTGRES] ✓ Conectat cu succes la baza de date PostgreSQL
-```
-
----
-
-## ✅ Verificare
-
-După instalare, verifică dacă totul este OK:
-
-```bash
-cd resources/[switcore]/postgres
-node check_dependencies.js
-```
-
-Ar trebui să vezi: `[POSTGRES] ✓ Toate dependențele sunt instalate`
-
----
+Dacă baza nu răspunde, resursa reîncearcă la 10 secunde. `postgres:ready` se emite doar după conectare.
 
 ## 💻 Utilizare
 
@@ -273,8 +144,8 @@ end
 
 ---
 
-## ⚠️ Securitate & Best Practices
 
+## Securitate
 ### ✅ Protecție SQL Injection
 
 **Toate interogările folosesc statement-uri parametrizate automat.** NICIODATĂ nu folosi string concatenation!
@@ -287,94 +158,3 @@ local query = "SELECT * FROM players WHERE name = '" .. playerName .. "'"
 local result = exports.postgres:query('SELECT * FROM players WHERE name = $1', {playerName})
 ```
 
-### 📁 Fișiere de configurare
-
-- **`config.local.js`** - NU este urcat pe git (este în .gitignore). Conține datele tale sensibile.
-- **`config.local.js.example`** - Template fără date sensibile, urcat pe git.
-
-**Asigură-te că ai creat `config.local.js` din exemplu!**
-
----
-
-## 🐛 Troubleshooting
-
-### Eroare: "Dependențele nu sunt instalate!"
-
-**Soluție:** Rulează `npm install` în folderul resursei (DOAR O DATĂ!)
-
-### Eroare: "Eșec la conectarea la baza de date"
-
-**Verifică:**
-1. ✅ PostgreSQL rulează?
-2. ✅ Datele din `config.local.js` sunt corecte?
-3. ✅ Parola este corectă?
-4. ✅ Baza de date există?
-5. ✅ Firewall-ul permite conexiunea? (pentru remote)
-
-### Eroare: "Configurație lipsă!"
-
-**Soluție:** 
-- Fie creează `config.local.js` din `config.local.js.example`
-- Fie setează variabile de mediu
-
-### Eroare: "npm: command not found"
-
-**Soluție:** Instalează Node.js de pe https://nodejs.org/
-
----
-
-## ❓ FAQ
-
-**Q: Trebuie să rulez npm install de fiecare dată?**
-A: **NU!** Doar prima dată la instalare sau când ștergi `node_modules`.
-
-**Q: Pot să șterg folderul node_modules?**
-A: **NU!** Este necesar pentru funcționare. Dacă îl ștergi, rulează `npm install` din nou.
-
-**Q: De ce nu trebuie să urc config.local.js pe git?**
-A: Conține date sensibile (parole). Este deja în `.gitignore`, deci nu va fi urcat.
-
-**Q: Când trebuie să rulez npm install?**
-A: Doar prima dată sau când primești actualizări care schimbă `package.json`.
-
----
-
-## 📦 Structura Resursei
-
-```
-postgres/
-├── config.local.js          ← Creează tu din exemplu! (NU pe git)
-├── config.local.js.example  ← Template (pe git)
-├── config.js                ← Logică configurare
-├── server.js                ← Server principal
-├── check_dependencies.js    ← Verificare dependențe
-├── setup.bat / setup.sh    ← Scripturi instalare
-├── node_modules/            ← Creat de npm install (NU șterge!)
-└── package.json             ← Dependențe
-```
-
----
-
-## 🎯 Quick Start Checklist
-
-- [ ] Am copiat resursa în folderul corect
-- [ ] Am rulat `npm install` (sau `setup.bat`/`setup.sh`)
-- [ ] Am creat `config.local.js` din `config.local.js.example`
-- [ ] Am editat `config.local.js` cu datele mele de conexiune
-- [ ] Am adăugat `ensure postgres` în `server.cfg`
-- [ ] Serverul pornește fără erori
-
-**Dacă toate sunt bifate, ești gata! 🎉**
-
----
-
-## 📝 Note
-
-- Toate interogările folosesc parametri pentru protecție SQL injection
-- Pool-ul de conexiuni este gestionat automat
-- Resursa verifică automat dependențele la pornire
-- Tranzacțiile asigură consistența datelor
-
----
-
-**Parte din SwitCore Framework pentru FiveM**
