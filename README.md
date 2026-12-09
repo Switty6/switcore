@@ -29,6 +29,22 @@ docker compose up -d
 
 Folosește `docker-compose.yml` din release (sau din repo). Creează baza `switcore` cu userul `switcore_user` și parola `switcore`. Pentru alt server PostgreSQL, schimbi `switcore_postgres_*` din `server.cfg`.
 
+**Fără Docker (PostgreSQL instalat local, pgAdmin):** deschide Query Tool ca `postgres` și rulează:
+
+```sql
+CREATE USER switcore_user WITH PASSWORD 'switcore';
+CREATE DATABASE switcore OWNER switcore_user;
+```
+
+Dacă baza există deja, rulează în ea:
+
+```sql
+ALTER DATABASE switcore OWNER TO switcore_user;
+ALTER SCHEMA public OWNER TO switcore_user;
+```
+
+Din PostgreSQL 15, un user care nu e owner nu poate crea tabele în `public`, iar schemele nu se aplică.
+
 ### 2. Serverul
 
 **Cu txAdmin (recomandat):** la setup alegi **Remote URL Template** și pui:

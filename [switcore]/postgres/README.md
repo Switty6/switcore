@@ -16,7 +16,9 @@ set switcore_postgres_password "switcore"
 
 Opționale: `switcore_postgres_ssl`, `switcore_postgres_query_debug`, `switcore_postgres_query_warn_ms`, `switcore_postgres_query_critical_ms`.
 
-Dacă baza nu răspunde, resursa reîncearcă la 10 secunde. `postgres:ready` se emite doar după conectare.
+Dacă baza nu răspunde sau schemele nu se pot aplica, resursa reîncearcă la 10 secunde. `postgres:ready` se emite doar după ce schemele sunt aplicate.
+
+Userul trebuie să fie owner pe bază și pe schema `public` (obligatoriu din PostgreSQL 15). Altfel apare `permission denied for schema public` și consola îți arată comenzile `ALTER ... OWNER` de rulat.
 
 ## 💻 Utilizare
 

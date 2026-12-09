@@ -199,11 +199,20 @@ async function initialize(pool) {
 
     const connected = await checkConnection(pool);
     if (!connected) {
-        console.error('[POSTGRES] Nu s-a putut conecta la baza de date.');
+        console.error('[POSTGRES] Nu s-a putut conecta la baza de date. Pornește baza (docker compose up -d) sau verifică switcore_postgres_* din server.cfg.');
         return false;
     }
 
-    await applySchemasAutomatically(pool);
+    try {
+        await applySchemasAutomatically(pool);
+    } catch (error) {
+        console.error('[POSTGRES] ✗ Eroare la aplicarea schemelor:', error.message);
+        if (error.code === '42501') {
+            const { database, user } = pool.options;
+            console.error(`[POSTGRES] Userul '${user}' nu poate crea tabele. Rulează ca postgres (pgAdmin > Query Tool pe baza '${database}'):\n  ALTER DATABASE "${database}" OWNER TO "${user}";\n  ALTER SCHEMA public OWNER TO "${user}";`);
+        }
+        return false;
+    }
 
     console.log('[POSTGRES] ✓ Baza de date este gata de utilizare');
     return true;

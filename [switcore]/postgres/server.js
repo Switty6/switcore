@@ -30,7 +30,7 @@ async function start() {
     if (isInitialized || isInitializing) return;
     isInitializing = true;
     while (!(await initialize(pool))) {
-        console.error('[POSTGRES] Pornește baza (docker compose up -d) sau setează switcore_postgres_* în server.cfg. Reîncerc în 10s...');
+        console.error('[POSTGRES] Reîncerc în 10s...');
         await new Promise(r => setTimeout(r, 10000));
     }
     isInitialized = true;
